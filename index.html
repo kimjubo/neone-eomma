@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>너네 엄마</title>
+<meta name="claude:search" content="엄마 육성 시뮬레이터 게임. 룰렛으로 정해진 엄마가 3D 집과 일터에서 일하는 동안, 고3인 플레이어가 집안일, 알바, 선물, 여행으로 엄마의 체력, 정신력, 모성애를 돌본다. 90년대 아니메풍 그림과 프린세스 메이커식 화면을 쓴 육성 게임이다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1a3a">
+<meta name="description" content="엄마가 너를 키우는 것 같지만, 사실은 서로 돕는 고3 1년.">
+<meta property="og:title" content="너네 엄마">
+<meta property="og:description" content="엄마는 고를 수 없습니다. 엄마 육성 시뮬레이터.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kimjubo.github.io/neone-eomma/">
+<meta property="og:image" content="https://kimjubo.github.io/neone-eomma/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/jpeg" href="img/icon.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-label="엄마가 일하는 모습"></canvas>
+<div id="cut" aria-hidden="true"></div>
+
+<main id="game" hidden>
+  <header class="plate win" id="plate">
+    <b id="date"></b><span id="clock"></span>
+    <dl><div><dt>용돈</dt><dd id="money"></dd></div><div><dt>성적</dt><dd id="grade"></dd></div></dl>
+  </header>
+  <div class="tools"><button id="speed" class="btn" aria-label="시간 빠르기">1배속</button><button id="mute" class="btn">소리 끔</button></div>
+  <figure id="inset" class="win" hidden><img alt="" src="img/cg_store.jpg"><figcaption></figcaption></figure>
+  <aside class="mom win" id="mom">
+    <div class="face"><img id="portrait" alt="" width="448" height="576"></div>
+    <div class="info"><h2 id="mname"></h2><p id="mdoing"></p>
+      <div class="bars" id="bars"></div><div class="ills" id="ills"></div></div>
+  </aside>
+  <section class="box win" id="box"><p id="who"></p><p id="text" aria-live="polite"></p><span id="next" aria-hidden="true"></span></section>
+  <nav class="cmd win" id="cmd" aria-label="할 일"></nav>
+  <section class="list win" id="list" role="dialog" aria-modal="false" hidden></section>
+</main>
+
+<section id="event" class="screen" hidden></section>
+<section id="pick" class="screen" hidden></section>
+<section id="wheel" class="screen" hidden></section>
+<section id="end" class="screen" hidden></section>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
