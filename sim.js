@@ -37,6 +37,7 @@ export function drainRate(s, id) {
   const up = r[0] > 0 || id === 'rest';
   if (up) {
     r = r.map((x, i) => x * (1.25 - [s.hp, s.mp, s.love][i] / 180));
+    if (id === 'rest' && s.perms.includes('chair')) r = r.map(x => x * 1.6);
     if (id === 'sleep' && s.perms.includes('footbath')) r[0] += 0.5;
     if (has(s, 'burnout')) r[1] *= 0.45;
     if (has(s, 'back')) r[0] *= 0.8;
@@ -111,6 +112,9 @@ export function endStudy(s, a) {
 }
 export function giftWhy(s, g) {
   if (g.once && s.perms.includes(g.perm)) return '이미 있어';
+  if (g.id === 'dream' && !s.seen.includes('photo')) return '엄마의 꿈이 뭔지 아직 모른다';
+  if (g.id === 'dream' && s.ward) return '퇴원하면 이뤄 드리자';
+  if (g.allday && s.ward) return '엄마가 입원 중이야';
   if (g.cool && s.cool[g.id] > s.turn) return '너무 자주 쓰면 무뎌져';
   if (g.p && s.money < g.p) return '돈이 모자라';
   if (s.did['g_' + g.id]) return '오늘은 이미 드렸어';
@@ -124,6 +128,8 @@ export function give(s, g) {
   s.cool['n_' + g.id] = used + 1; s.did['g_' + g.id] = 1;
   if (g.cool) s.cool[g.id] = s.turn + g.cool;
   if (g.perm) s.perms.push(g.perm);
+  if (g.allday) for (const j of ['shop', 'dinner', 'dishes', 'laundry', 'vacuum', 'iron', 'trash']) s.taken[j] = Math.floor(s.hour);
+  if (g.id === 'dream') { const k = c => 1 / (1.45 - c / 85); return { ...apply(s, { hp: g.v[0] * k(s.hp), mp: g.v[1] * k(s.mp), love: g.v[2] * k(s.love) }), fav: true }; } // 꿈은 적힌 그대로 오른다
   return { ...apply(s, { hp: g.v[0] * f, mp: g.v[1] * f, love: g.v[2] * f }), fav: fav > 1 };
 }
 export function careWhy(s, c) { return !c.cures.some(i => has(s, i)) ? '지금은 필요 없어' : s.money < c.p ? '돈이 모자라' : ''; }
@@ -136,6 +142,7 @@ export function pickEvent(s, rnd = Math.random) {
   const fixed = EVENTS.find(e => e.at === s.turn);
   if (s.ward) return fixed && fixed.id === 'exam' ? fixed : null;
   if (fixed) return fixed;
+  if (s.turn > 2 && !s.seen.includes('photo')) return EVENTS.find(e => e.id === 'photo'); // 예전 저장분도 꿈을 알 수 있게
   if (rnd() > 0.72) return null;
   const pool = EVENTS.filter(e => e.at === undefined && !s.seen.includes(e.id) && (!e.when || e.when(s)));
   return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
