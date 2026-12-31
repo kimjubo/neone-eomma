@@ -137,7 +137,7 @@ async function day() {
     if (s.turn === 0) { await say(`엄마가 하루 종일 일하는 동안 체력, 정신력, 모성애가 줄어든다. 네 시간은 수업이 끝난 오후 네 시부터 밤 열한 시까지다.`); }
     else if (s.turn === EXAM - 2) await say('수능까지 한 달.');
     const fix = EVENTS.find(e => e.at === s.turn && MORN.includes(e.id) && !s.seen.includes(e.id)); if (fix && !(s.ward && fix.id !== 'exam')) await runEvent(fix);
-    put(s.ward ? '엄마가 병원에 있다. 집이 조용하다.' : '너는 학교에 있다. 엄마의 하루가 시작됐다.'); await flow(G.FREE - s.hour, 0.95);
+    put(s.ward ? '엄마가 병원에 있다. 집이 조용하다.' : '너는 학교에 있다. 엄마의 하루가 시작됐다.'); if (!s.ward) stage?.setSplit(true, calm); await flow(G.FREE - s.hour, 0.95); stage?.setSplit(false, calm);
     if (!fix) { const ev = G.pickEvent(s); if (ev) await runEvent(ev); }
   }
   await free(); s.phase = 'night'; commands(false); put('밤이 깊었다.'); await flow(G.END - s.hour, 1.3);
@@ -184,7 +184,7 @@ async function roulette(picked) {
 $('speed').onclick = () => { speed = { 1: 2, 2: 4, 4: 1 }[speed]; $('speed').textContent = speed + '배속'; };
 $('mute').onclick = () => { sndInit = true; sound.on ? sound.stop() : sound.start(); label(); };
 function start(prev) {
-  try { stage = createStage($('stage')); stage.onCut(cut); stage.pause(true); } catch (e) { console.error(e); }
+  try { stage = createStage($('stage')); stage.onCut(cut); stage.onSplit(x => { $('split').hidden = !x; $('split').style.left = $('cut').style.left = x + 'px'; }); stage.pause(true); } catch (e) { console.error(e); }
   if (prev && prev.v === 1 && !prev.over && prev.phase) { s = prev; s.phase = s.hour >= G.FREE ? 'free' : 'morning'; play(); } else pick();
   window.__nm = { get s() { return s; }, stage };
 }

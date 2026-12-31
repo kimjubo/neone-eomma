@@ -7,6 +7,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2,h3{font-family:"Song Myung",serif;font-weight:400;line-height:1.3;text-wrap:balance}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* 학교에 있는 동안 화면을 가르는 금테 */
+#split{position:fixed;top:0;bottom:0;left:0;width:10px;margin-left:-5px;background:#14122e;border:solid var(--gold);border-width:0 2px;box-shadow:0 0 0 2px #0f0d24,inset 0 0 0 1px var(--gold2);pointer-events:none}
 #cut{position:fixed;inset:0;background:#120f26;opacity:0;pointer-events:none;transition:opacity .3s}
 #cut.on{opacity:1;transition:none}
 /* 창: 두 겹 금테. 프린세스 메이커식 */
