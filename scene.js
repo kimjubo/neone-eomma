@@ -5,8 +5,7 @@ import { JOBS } from './data.js';
 
 const lam = o => new THREE.MeshLambertMaterial(o);
 const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-const KID = { hair: 'short', hairC: '#3a2a2c', skin: '#f3cda9', top: '#3d4d74', inner: '#f6f2ea', bottom: '#4a4f60', kid: 1, body: 0.94, eye: '#3f5a7a', shoe: '#f3f0ea' };
-const EYES = { sunjeong: '#8a4a22', yujin: '#4a4a63', hanbyeol: '#5d7a4a', jangmi: '#a5522a', jeongsuk: '#3c4c78', harin: '#7a54a8' };
+const KID = { hair: 'short', hairC: '#4a3230', skin: '#fbd3b4', eye: '#3f6a9a', outfit: 'uniform', top: '#34487c', inner: '#ffffff', bottom: '#5b6178', tie: '#c23a48', shoe: '#fafafa', shoeL: '#7fa0d8', kid: 1, body: 0.96 };
 
 // ---- 그린 질감 ----
 const speck = (g, w, h, n, c, s = 3) => { for (let i = 0; i < n; i++) { g.fillStyle = c[(R() * c.length) | 0]; g.globalAlpha = 0.05 + R() * 0.12; g.fillRect(R() * w, R() * h, s + R() * s * 7, 1 + R() * s); } g.globalAlpha = 1; };
@@ -191,7 +190,9 @@ export function createStage(canvas) {
   const rooms = [[kd, -12], [lv, -4.5], [kt, 3.4], [bl, 9.7], [bd, 15.7], [wd, 60]];
 
   // ---- 소품 ----
-  const vac = new THREE.Group(); { box(0.34, 0.07, 0.2, '#c9483f', 0, 0, 0.5, vac); const h = cyl(0.016, 0.016, 1.0, '#8d94a2', 0, 0.02, 0.3, vac, 7); h.rotation.x = -0.52; h.position.set(0, 0.5, 0.26); cyl(0.07, 0.08, 0.3, '#e8e2d6', 0, 0.42, 0.26, vac, 10).rotation.x = -0.52; } vac.visible = false; sc.add(vac); const vac2 = vac.clone(); sc.add(vac2);
+  const vac = new THREE.Group(); { box(0.34, 0.07, 0.2, '#c9483f', 0, 0, 0.5, vac); const h = cyl(0.016, 0.016, 1.3, '#8d94a2', 0, 0.02, 0.3, vac, 7); h.rotation.x = -0.52; h.position.set(0, 0.63, 0.185); cyl(0.07, 0.08, 0.3, '#e8e2d6', 0, 0.42, 0.26, vac, 10).rotation.x = -0.52; } vac.visible = false; sc.add(vac); const vac2 = vac.clone(); sc.add(vac2);
+  const holdVac = (v, P) => { // 손잡이가 늘 손안에 오게
+    P.root.updateMatrixWorld(true); const h = P.J.handR.localToWorld(new THREE.Vector3(0, -0.07, 0.015)); v.rotation.y = P.root.rotation.y; v.position.set(h.x, 0, h.z); v.translateZ((h.y - 0.5) * 0.573 - 0.26); };
   const bagGeo = () => { const g = new THREE.Group(); const b = cyl(0.1, 0.13, 0.26, '#f0e4cc', 0, -0.42, 0, g, 8); b.castShadow = true; ball(0.05, '#7fae5a', 0.03, -0.14, 0.02, g); ball(0.05, '#ec8a3c', -0.04, -0.15, 0, g); return g; };
   const ladle = () => { const g = new THREE.Group(); const s = cyl(0.009, 0.009, 0.32, '#b98a5c', 0, -0.26, 0.03, g, 5); s.rotation.x = 0.2; ball(0.04, '#b98a5c', 0, -0.27, 0.0, g, 0.6); return g; };
   const mic = () => { const g = new THREE.Group(); cyl(0.016, 0.022, 0.16, '#2b2b38', 0, -0.13, 0.06, g, 7); ball(0.038, '#cfd3dc', 0, 0.05, 0.06, g); return g; };
@@ -207,8 +208,8 @@ export function createStage(canvas) {
   kid = buildPerson(KID, 0.95); sc.add(kid.root); kid.root.visible = false;
 
   function setMom(m) {
-    if (mom) { sc.remove(mom.root); if (workG) sc.remove(workG); }
-    scroll = []; mom = buildPerson({ ...m.look, eye: EYES[m.id] }, 1.0); sc.add(mom.root);
+    if (mom) { sc.remove(mom.root); mom.dispose(); if (workG) sc.remove(workG); }
+    scroll = []; mom = buildPerson(m.look, 1.0); sc.add(mom.root);
     const n = sc.children.length, w = SETS[m.set](); workG = sc.children[n]; workG.visible = false;
     SPOT.work = { p: [WX + w.at[0], w.at[1]], r: w.at[2], c: [WX + (w.cam ? w.cam[0] : w.at[0] * 0.7), 1.08, 6.1] }; workSpot = w;
     props.bagR = bagGeo(); mom.J.handR.add(props.bagR); props.bagL = bagGeo(); mom.J.handL.add(props.bagL); props.ladle = ladle(); mom.J.handR.add(props.ladle); props.mic = mic(); mom.J.handR.add(props.mic);
@@ -243,8 +244,8 @@ export function createStage(canvas) {
 
   function frameCam(dt) {
     const fc = focusK && { study: [-11.6, 1.1, 5.8], vacuum: SPOT.living.c, wash: SPOT.sink.c, cook: SPOT.kitchen.c, hang: SPOT.balcony.c }[focusK], c = fc || cur.c, mx = path.length ? mom.root.position.x : c[0], free = [Math.max(260, W - ins.l - ins.r), Math.max(200, H - ins.t - ins.b)], asp = free[0] / free[1];
-    let dist = c[2]; if (asp < 1.25) dist *= Math.min(1.5, 1.25 / Math.max(0.6, asp)); const zoom = H / free[1]; dist *= Math.min(1.9, zoom * 0.86);
-    const tx = path.length && !fc ? mx : !fc && JOBS[jobId]?.anim === 'carry' ? mom.root.position.x : c[0], tgt = new THREE.Vector3(tx, c[1], -0.5), pos = new THREE.Vector3(tx + (cur === SPOT.work ? 0.9 : 0.7) + Math.sin(time * 0.12) * 0.12, c[1] + dist * 0.235, dist * 0.985 - 0.5);
+    let dist = c[2] * 0.93; if (asp < 1.25) dist *= Math.min(1.5, 1.25 / Math.max(0.6, asp)); const zoom = H / free[1]; dist *= Math.min(1.9, zoom * 0.86);
+    const tx = path.length && !fc ? mx : !fc && ['carry', 'vacuum'].includes(JOBS[jobId]?.anim) ? mom.root.position.x : c[0], tgt = new THREE.Vector3(tx, c[1], -0.5), pos = new THREE.Vector3(tx + (cur === SPOT.work ? 0.9 : 0.7) + Math.sin(time * 0.12) * 0.12, c[1] + dist * 0.235, dist * 0.985 - 0.5);
     const k = camJ ? 1 : 1 - Math.exp(-dt * (path.length ? 3 + speed * 1.6 : 3)); camJ = false; cp.lerp(pos, k); ct.lerp(tgt, k); cam.position.copy(cp); cam.lookAt(ct);
     cam.setViewOffset(W, H, -(ins.l - ins.r) / 2, -(ins.t - ins.b) / 2, W, H);
   }
@@ -269,14 +270,14 @@ export function createStage(canvas) {
     const near = far(cp) ? cur.p[0] : mom.root.position.x; lamp.position.set(Math.round(near) === near ? near : near, 2.45, 0.5);
     // 소품 표시
     const walking = path.length > 0; props.bagR.visible = props.bagL.visible = anim === 'carry'; props.ladle.visible = anim === 'cook'; props.mic.visible = anim === 'sing';
-    for (const b of [props.bagR, props.bagL]) b.position.y = -0.02; vac.visible = anim === 'vacuum'; if (vac.visible) { vac.position.copy(p); vac.rotation.y = mom.root.rotation.y; vac.translateZ(0.46 + Math.sin(time * 2.2) * 0.1); vac.translateX(0.17); }
+    for (const b of [props.bagR, props.bagL]) b.position.y = -0.02; vac.visible = anim === 'vacuum'; if (vac.visible) { holdVac(vac, mom); }
     iron.visible = jobId === 'iron'; ironTool.position.x = Math.sin(time * 1.8) * 0.24 + 0.12; const slp = jobId === 'sleep' || jobId === 'sick'; quilt.visible = slp && !walking; flatQ.visible = !quilt.visible; zz.visible = JOBS[jobId || 'rest'].anim === 'sleep' && !walking; zz.position.set(p.x + 0.42, 1.45 + (time * 0.25 % 0.4), p.z - 1.3); zz.material.opacity = 1 - (time * 0.25 % 0.4) * 2.2;
     basket.visible = jobId === 'laundry' || kidAct === 'hang'; clothes.forEach((c, i) => { const a = c.geometry.attributes.position; for (let q = 0; q < a.count; q++) a.setZ(q, Math.sin(time * 1.6 + i + a.getY(q) * 4) * 0.035 * (0.31 - a.getY(q)) * 2); a.needsUpdate = true; });
     const ck = anim === 'cook' || kidAct === 'cook'; steam.forEach((s, i) => { s.visible = ck; const f = (time * 0.4 + i / 6) % 1; s.position.set(1.45 + Math.sin(i * 2 + time) * 0.08, 1.15 + f * 0.8, 0.35); s.scale.setScalar(0.2 + f * 0.4); s.material.opacity = (1 - f) * 0.32; });
     robot.position.set(-4.5 + Math.sin(time * 0.3) * 2.2, 0, 1.25 + Math.cos(time * 0.43) * 0.6); hH.rotation.z = -(hour % 12) / 12 * Math.PI * 2; hM.rotation.z = -(hour % 1) * Math.PI * 2;
     scroll.forEach(f => f(time));
     if (kidAct && kid.root.visible) { const a = kidAnim(); if (a === 'vacuum') { kid.root.position.x = -5.4 + Math.sin(time * 0.5) * 1.1; } pose(kid, a, time + 1.3, dt, { mood: a === 'talk' || a === 'massage' ? 'happy' : 'calm', look: -0.4 }); }
-    vac2.visible = kidAct === 'vacuum'; if (vac2.visible) { vac2.position.copy(kid.root.position); vac2.rotation.y = kid.root.rotation.y; vac2.translateZ(0.46 + Math.sin(time * 2.2) * 0.1); vac2.translateX(0.17); }
+    vac2.visible = kidAct === 'vacuum'; if (vac2.visible) { holdVac(vac2, kid); }
     frameCam(dt); rd.render(sc, cam);
   }
   function turn(o, r, k) { let d = r - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, k); }

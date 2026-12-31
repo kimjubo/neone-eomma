@@ -29,7 +29,7 @@ export const MOMS = [
     start: [72, 70, 88], k: [1.0, 1.0, 0.85], workName: '반찬가게 장사', pay: 30,
     day: [[6, 'lunch'], [7, 'dishes'], [8, 'work'], [18, 'dinner'], [19.5, 'dishes'], [20, 'laundry'], [21, 'vacuum'], [22, 'ledger'], [23, 'sleep']],
     past: '스무 살의 엄마는 제과 학교 합격증을 들고 웃고 있었다. 입학식 날짜 옆에 작은 글씨. “동생들 먼저.”',
-    look: { hair: 'perm', hairC: '#7a3b22', skin: '#f2c9a5', top: '#e08a2e', inner: '#f6ecd8', bottom: '#5a4a6b', apron: '#3f7d4d', body: 1.08 },
+    look: { hair: 'perm', hairC: '#74382c', hairH: '#d98a63', skin: '#fbd3b4', eye: '#8a6a1e', outfit: 'apron', top: '#f0962e', inner: '#fbf1dc', bottom: '#8a5a4a', apron: '#2f7d4e', shoe: '#8a4f34', tights: '#f2e4d2', ear: 'drop', earC: '#3fa06a', body: 1.07 },
   },
   {
     id: 'yujin', dream: { n: '리스본행 비행기표', cg: 'lisbon', t: '사진 뒷면의 “다음은 리스본”에 엄마가 줄을 그었다. 그리고 새로 썼다. “다음은, 어디 갈래?”' }, name: '차유진', age: 44, job: '무역회사 영업팀장', set: 'office',
@@ -38,7 +38,7 @@ export const MOMS = [
     start: [74, 66, 70], k: [0.92, 1.12, 1.0], workName: '회사 근무', pay: 48,
     day: [[6, 'lunch'], [7, 'dishes'], [8, 'work'], [19, 'dinner'], [20, 'dishes'], [20.5, 'vacuum'], [21.5, 'laundry'], [22.5, 'ledger'], [23.5, 'sleep']],
     past: '사진 속 엄마는 배낭을 메고 이스탄불 다리 위에 서 있었다. 뒷면에는 “다음은 리스본”. 다음은 너였다.',
-    look: { hair: 'bob', hairC: '#23202c', skin: '#f4d2b4', top: '#3c4258', inner: '#f7f5f0', bottom: '#3c4258', suit: 1, pearl: 1, body: 0.96 },
+    look: { hair: 'bob', hairC: '#2a2636', hairH: '#7a7fae', skin: '#fddcc4', eye: '#6a4a3c', outfit: 'suit', top: '#2f3c6b', inner: '#ffffff', bottom: '#2f3c6b', shoe: '#231f30', tights: '#3b3446', neckline: 1, ear: 'pearl', body: 0.96 },
   },
   {
     id: 'hanbyeol', dream: { n: '별 보러 가는 휴가', cg: 'stars', t: '병동에 전화가 울려도 받지 않은 첫 주말. 엄마는 별자리 이름을 전부 알고 있었다. 자기 이름도 거기서 왔다고 했다.' }, name: '한별', age: 41, job: '종합병원 야간 간호사', set: 'hospital',
@@ -47,7 +47,7 @@ export const MOMS = [
     start: [68, 74, 78], k: [0.9, 1.0, 0.95], workName: '야간 병동 근무', pay: 40,
     day: [[6, 'work'], [7, 'lunch'], [8, 'sleep'], [14, 'dishes'], [14.5, 'shop'], [15.5, 'rest'], [16.5, 'vacuum'], [17.5, 'laundry'], [18.5, 'dinner'], [19.5, 'dishes'], [20, 'iron'], [21, 'work']],
     past: '간호대 졸업식. 엄마는 촛불을 들고 있었다. 그날 밤 첫 근무에서 환자 손을 잡고 울었다고 한다.',
-    look: { hair: 'pony', hairC: '#b07a3c', skin: '#f5d3b3', top: '#6fc3ae', inner: '#eafaf4', bottom: '#6fc3ae', cardigan: '#2f3f6b', body: 0.98 },
+    look: { hair: 'pony', hairC: '#844637', hairH: '#dc9a78', skin: '#fdd9be', eye: '#6b4a3a', outfit: 'scrubs', top: '#3fa3a3', inner: '#e8f7f4', trim: '#f1faf8', bottom: '#3fa3a3', shoe: '#ffffff', shoeL: '#f59a9a', ear: 'drop', earC: '#4fb58c', body: 0.98 },
   },
   {
     id: 'jangmi', dream: { n: '밴드 “가시” 재결성 공연', cg: 'stage', t: '관객은 마흔 명. 엄마가 마이크를 잡자 마흔 명이 사백 명처럼 소리를 질렀다. 너도 그중 하나였다.' }, name: '백장미', age: 49, job: '노래방 사장, 전직 록 보컬', set: 'karaoke',
@@ -56,7 +56,7 @@ export const MOMS = [
     start: [70, 84, 66], k: [1.0, 0.92, 1.1], workName: '노래방 영업', pay: 38,
     day: [[6, 'sleep'], [11, 'lunch'], [12, 'dishes'], [13, 'shop'], [14, 'ledger'], [15, 'rest'], [16.5, 'vacuum'], [17.5, 'dinner'], [18.5, 'dishes'], [19, 'work'], [27, 'laundry'], [28, 'sleep']],
     past: '홍대 지하 클럽 전단지. 밴드 이름은 “가시”. 마지막 공연 날짜는 네가 태어나기 일곱 달 전이었다.',
-    look: { hair: 'wavy', hairC: '#c4302b', skin: '#f3cbaa', top: '#2a2530', inner: '#7b3f9a', bottom: '#2a2530', hoop: 1, body: 1.0 },
+    look: { hair: 'wavy', hairC: '#dd2f34', hairH: '#ff9a72', skin: '#fdd6bc', eye: '#a5482a', outfit: 'leather', top: '#2b2f45', inner: '#a02a4a', trim: '#454b68', bottom: '#2a2836', shoe: '#a3283a', lip: 'rgba(205,48,66,.85)', neckline: 1, ear: 'hoop', earC: '#e8bb4a', body: 1.0 },
   },
   {
     id: 'jeongsuk', dream: { n: '제주 오토바이 일주', cg: 'moto', t: '엄마는 말없이 시동을 걸었다. 해안도로 끝에서 헬멧을 벗은 얼굴이, 사진 속 그 얼굴이었다.' }, name: '문정숙', age: 52, job: '시내버스 기사', set: 'bus',
@@ -65,7 +65,7 @@ export const MOMS = [
     start: [88, 74, 62], k: [0.88, 1.0, 1.1], workName: '새벽 첫차 운행', pay: 36,
     day: [[6, 'work'], [15, 'dishes'], [15.5, 'shop'], [16.5, 'laundry'], [17.5, 'rest'], [18, 'dinner'], [19.5, 'dishes'], [20, 'vacuum'], [21, 'iron'], [21.5, 'sleep'], [27.5, 'lunch'], [28.5, 'work']],
     past: '제주 바닷가에 세운 낡은 오토바이. 헬멧을 옆구리에 낀 엄마는 지금보다 훨씬 많이 웃고 있었다.',
-    look: { hair: 'short', hairC: '#262b45', skin: '#e9bd98', top: '#9cc4e4', inner: '#9cc4e4', bottom: '#2c3554', vest: '#2c3554', body: 1.06 },
+    look: { hair: 'short', hairC: '#262c44', hairH: '#6f86b8', skin: '#f3c6a0', eye: '#5a3e34', outfit: 'vest', top: '#2b3a72', inner: '#f7faff', bottom: '#2b3560', tie: '#3a62c4', shoe: '#231f2c', ear: 'pearl', earC: '#6fa0e8', body: 1.05 },
   },
   {
     id: 'harin', dream: { n: '열두 번째 원고 출간', cg: 'book', t: '네가 몰래 보낸 원고가 책이 됐다. 첫 장에 한 줄. “아이가 자면 쓰던 글을, 아이가 깨어서 읽어 주었다.”' }, name: '윤하린', age: 43, job: '웹소설 작가', set: 'writer',
@@ -74,7 +74,7 @@ export const MOMS = [
     start: [62, 64, 82], k: [0.95, 1.08, 0.9], workName: '웹소설 연재', pay: 32,
     day: [[6, 'sleep'], [7, 'lunch'], [8, 'dishes'], [9, 'work'], [13, 'laundry'], [14, 'work'], [17.5, 'shop'], [18.5, 'dinner'], [19.5, 'dishes'], [20, 'vacuum'], [21, 'work'], [26, 'sleep']],
     past: '신춘문예 낙선 통지서 열한 장이 리본으로 묶여 있었다. 맨 위 메모. “열두 번째는 아이가 자면 쓰자.”',
-    look: { hair: 'bun', hairC: '#6a4a94', skin: '#f6d6bb', top: '#b79ad6', inner: '#f7f1fb', bottom: '#584a78', glasses: 1, body: 0.95 },
+    look: { hair: 'side', hairC: '#8f74cc', skin: '#fee0cc', eye: '#7a5ab4', outfit: 'knit', top: '#9a63c4', inner: '#fbf8ff', bottom: '#5b5688', ribbon: '#e6defa', shoe: '#7a5672', tights: '#f1e8f4', glasses: 1, glassC: '#a8763a', ear: 'pearl', earC: '#c9b4f0', body: 0.95 },
   },
 ];
 
