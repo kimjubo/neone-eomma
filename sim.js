@@ -66,7 +66,7 @@ export function apply(s, e, rnd = Math.random) {
   // 좋을 때는 조금, 힘들 때는 크게 와닿는다
   const g = (cur, v = 0) => clamp(cur + (v > 0 ? v * (1.45 - cur / 85) : v));
   s.hp = g(s.hp, e.hp); s.mp = g(s.mp, e.mp); s.love = g(s.love, e.love);
-  s.money = Math.max(0, s.money + (e.money || 0) + (e.back || 0)); s.grade = clamp(s.grade + (e.grade || 0));
+  s.money = Math.max(0, s.money + (e.money || 0) + (e.back || 0)); if (s.exam === null) s.grade = clamp(s.grade + (e.grade || 0)); // 수능이 끝나면 성적은 굳는다
   const got = [];
   if (e.ill && rnd() < e.ill[1] && !has(s, e.ill[0])) { s.ills.push(e.ill[0]); got.push(e.ill[0]); }
   if (e.cure) s.ills = [];
@@ -79,6 +79,7 @@ export const left = s => Math.max(0, CURFEW - Math.max(s.hour, FREE));
 export const momHome = s => !['work', 'sleep', 'ward', 'sick'].includes(doing(s));
 
 export function canDo(s, a, kind) {
+  if (kind === 'study' && s.exam !== null) return '수능이 끝났다. 이제 안 해도 돼';
   if (left(s) + 1e-6 < a.h) return '남은 시간이 모자라';
   if (kind === 'help') {
     if (s.did[a.id]) return '오늘은 이미 했어';
@@ -166,6 +167,15 @@ export function choose(s, ev, c, rnd = Math.random) {
   return { ...o, r: c.r };
 }
 
+// 시험장을 나온 뒤: 가채점 결과
+export const examWaiting = s => s.exam !== null && s.turn >= EXAM && !s.seen.includes('examdone');
+export function examResult(s) {
+  s.seen.push('examdone');
+  const r = rankOf(s.exam), msg = s.ward ? '병실에 있는 엄마에게서 문자가 와 있었다. “고생했어. 엄마가 거기 못 가서 미안해.”' : s.love >= 60 ? '엄마에게서 문자가 와 있었다. “고생했어. 저녁은 갈비야.”' : s.love >= 35 ? '엄마에게서 문자가 와 있었다. “끝났니? 밥은?”' : '엄마에게서 온 문자는 없었다. 집에 가 보니 네 방에만 보일러가 켜져 있었다.';
+  const v = r <= 3 ? { mp: 8, love: 3 } : r <= 5 ? { mp: 5, love: 3 } : { mp: 2, love: 3 };
+  return { ...apply(s, v), rank: r, t: `수능이 끝났다. ${r}등급`, b: `${msg} 가채점을 해 보니 ${r}등급이다. ${r <= 3 ? '엄마는 숫자를 두 번 확인하고 돌아서서 눈가를 닦았다.' : r <= 5 ? '엄마가 말했다. “애썼다. 그거면 됐어.”' : '엄마가 말했다. “시험이 너를 다 아는 것도 아니잖아.”'}` };
+}
+
 // 하루 끝(다음 날 06시) 정산. 소식 배열을 돌려준다
 export function endTurn(s, rnd = Math.random) {
   const news = [], m = momOf(s);
@@ -176,7 +186,7 @@ export function endTurn(s, rnd = Math.random) {
     s.hp = clamp(s.hp + I.on[0]); s.mp = clamp(s.mp + I.on[1]); s.love = clamp(s.love + I.on[2]);
     if (rnd() < I.heal && s.hp > 40 && s.mp > 40) { s.ills = s.ills.filter(x => x !== id); news.push({ k: 'heal', id }); }
   }
-  s.grade = clamp(s.grade - 0.6 - s.grade * 0.072);
+  if (s.exam === null) s.grade = clamp(s.grade - 0.6 - s.grade * 0.072);
   const kind = Object.keys(s.did).some(k => k !== 'study');
   if (!s.ward && !kind) { s.love = clamp(s.love - 5); s.mp = clamp(s.mp - 3); news.push({ k: 'silent' }); }
   if (s.ward > 0) {

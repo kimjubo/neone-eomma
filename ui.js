@@ -1,4 +1,4 @@
-import { MOMS, JOBS, PARTTIME, HELP, STUDY, GIFTS, CARE, TRIPS, ILLS, EVENTS, TURNS, EXAM, TALK, dateOf } from './data.js';
+import { MOMS, JOBS, PARTTIME, HELP, STUDY, GIFTS, CARE, TRIPS, ILLS, EVENTS, TURNS, EXAM, EXAMDAY, TALK, dateOf } from './data.js';
 import * as G from './sim.js';
 import { createStage } from './scene.js';
 import { sound } from './sound.js';
@@ -23,7 +23,7 @@ function face() { const m = mood(), f = m === 'pain' ? 'tired' : m; return `img/
 function draw() {
   const m = G.momOf(s), h = s.hour % 24, hh = Math.floor(h + 1e-6), mm = Math.floor((h - hh) * 60 + 0.01), job = force || G.doing(s);
   $('date').textContent = dateOf(s.turn); $('clock').textContent = `${hh < 6 ? '새벽' : hh < 12 ? '오전' : hh < 18 ? '오후' : hh < 21 ? '저녁' : '밤'} ${(hh + 11) % 12 + 1}:${String(Math.max(0, mm)).padStart(2, '0')}`;
-  $('money').textContent = won(s.money); $('grade').textContent = `${G.rankOf(s.grade)}등급`;
+  $('money').textContent = won(s.money); const done = s.exam !== null && s.seen.includes('examdone'); $('gradeL').textContent = done ? '수능' : '성적'; $('grade').textContent = `${G.rankOf(done ? s.exam : s.grade)}등급`;
   $('mname').innerHTML = `${esc(m.name)} <small>${m.age}세</small>`; $('mdoing').textContent = jobName(job);
   const src = face(); if ($('portrait').getAttribute('src') !== src) { $('portrait').src = src; $('portrait').alt = m.name; }
   [['hp', s.hp], ['mp', s.mp], ['love', s.love]].forEach(([k, v]) => { const b = $('b_' + k); b.style.setProperty('--v', v / 100); b.classList.toggle('low', v < 35); b.querySelector('em').textContent = Math.round(v); });
@@ -77,7 +77,7 @@ async function runEvent(ev) {
 const eff = v => ['체력', '정신력', '모성애'].map((n, i) => v[i] ? `${n} ${v[i] > 0 ? '+' : ''}${v[i]}` : '').filter(Boolean).join(', ');
 const hr = h => h === 0.5 ? '30분' : h % 1 ? `${Math.floor(h)}시간 30분` : `${h}시간`;
 const MENU = {
-  work: ['아르바이트', () => PARTTIME.map(a => ({ a, d: `${a.d}. ${a.grade ? '성적이 떨어진다' : '공부할 시간이 준다'}`, v: `${hr(a.h)}, +${a.money}만 원`, no: G.canDo(s, a, 'work'), go: () => doWork(a) }))],
+  work: ['아르바이트', () => PARTTIME.map(a => ({ a, d: `${a.d}. ${s.exam !== null ? '이제 공부 걱정은 없다' : a.grade ? '성적이 떨어진다' : '공부할 시간이 준다'}`, v: `${hr(a.h)}, +${a.money}만 원`, no: G.canDo(s, a, 'work'), go: () => doWork(a) }))],
   help: ['집안일 돕기', () => HELP.map(a => ({ a, d: `${a.d}. ${eff(a.v)}`, v: hr(a.h), no: G.canDo(s, a, 'help'), go: () => doHelp(a) }))],
   study: ['공부', () => [{ a: STUDY, d: '성적이 오른다. 엄마의 모성애가 높을수록 더 잘된다', v: hr(STUDY.h), no: G.canDo(s, STUDY, 'study'), go: doStudy }]],
   gift: ['선물과 치료', () => [...CARE.filter(c => c.cures.some(i => G.has(s, i))).map(a => ({ a, d: a.d, v: won(a.p), no: G.careWhy(s, a), go: () => doCare(a) })), ...GIFTS.map(g => g.id === 'dream' && s.seen.includes('photo') ? { ...g, n: `엄마의 꿈: ${G.momOf(s).dream.n}` } : g).map(a => ({ a, d: `${a.d}. ${eff(a.v)}`, v: a.p ? won(a.p) : '무료', no: G.giftWhy(s, a), go: () => doGift(a) }))]],
@@ -102,7 +102,7 @@ function idle() {
   return `네 시간이 ${hr(Math.floor(L * 2) / 2)} 남았다. 엄마는 지금 ‘${jobName(j)}’. ${tip}`;
 }
 async function during(text, h, kid, opt = {}) { put(text); if (kid) stage?.setKid(kid); if (opt.inset) { $('inset').hidden = false; $('inset').querySelector('figcaption').textContent = opt.inset; } if (opt.focus) stage?.focus(kid); await flow(h, Math.min(1.3, h / 2.6), p => { if (opt.focus && p > 0.72) stage?.focus(null); }); stage?.focus(null); stage?.setKid(null); $('inset').hidden = true; }
-async function doWork(a) { await during(`너는 ${a.n} 중. 그 시간, 엄마는 엄마의 일을 한다.`, a.h, 'out', { inset: a.n }); const o = G.endWork(s, a); gain(o.d); await say(`${a.money}만 원을 벌었다.${a.grade ? ' 졸려서 문제집이 두 겹으로 보인다.' : ' 발바닥이 뜨겁다.'}`); }
+async function doWork(a) { await during(`너는 ${a.n} 중. 그 시간, 엄마는 엄마의 일을 한다.`, a.h, 'out', { inset: a.n }); const o = G.endWork(s, a); gain(o.d); await say(`${a.money}만 원을 벌었다.${a.grade && s.exam === null ? ' 졸려서 문제집이 두 겹으로 보인다.' : ' 발바닥이 뜨겁다.'}`); }
 async function doHelp(a) { G.startHelp(s, a); if (a.id === 'massage' || a.id === 'talk') force = a.id; draw(); await during({ shop: '장바구니를 들고 나섰다. 엄마 단골집은 네 얼굴도 안다.', talk: '소파에 나란히 앉았다.', massage: '엄마 어깨가 돌덩이다.' }[a.id] || `네가 ${a.n}를 맡았다.`, a.h, a.kid, { focus: !['out', 'talk', 'massage'].includes(a.kid) }); force = null; const o = G.endHelp(s, a); gain(o.d); const lo = Math.min(s.mp, s.love), T = TALK[lo > 62 ? 'good' : lo > 34 ? 'mid' : 'bad']; await say(a.id === 'talk' ? T[(Math.random() * T.length) | 0] : { shop: '“무거웠지? 두부는 안 깨졌네. 합격.”', vacuum: '“소파 밑도 했어? …누구 닮았니, 진짜.”', dishes: '“어머, 물기까지 닦았네.”', laundry: '양말이 전부 짝이 맞는다. 엄마가 두 번 확인했다.', dinner: '조금 짰다. 엄마는 물을 세 잔 마시고도 “딱 좋다” 했다.', massage: '“거기, 거기. 아이고 시원해.”' }[a.id], a.id === 'talk' && T !== TALK.bad ? G.momOf(s).name : a.id === 'laundry' || a.id === 'dinner' || a.id === 'talk' ? '' : G.momOf(s).name); }
 async function doStudy() { await during('책상 앞에 앉았다. 방문 너머로 엄마 소리가 들린다.', STUDY.h, 'study', { focus: 1 }); const b = G.rankOf(s.grade), o = G.endStudy(s, STUDY); gain(o.d); const n = G.rankOf(s.grade); await say(n < b ? `감이 온다. 이제 ${n}등급이다.` : s.love > 60 ? '문틈으로 깎은 사과가 들어왔다. 집중이 잘됐다.' : '문제집 여섯 쪽을 넘겼다.'); }
 async function doGift(a) { const o = G.give(s, a); if (a.id === 'flower') s.flower = s.turn + 3; props(); if (a.id === 'dream') { const m = G.momOf(s).dream; (s.photos ||= []).push(`img/cg_${m.cg}.jpg`); await card('cg_' + m.cg, m.n, m.t, [{ n: '박수를 친다' }], chg(o.d)); closeCard(); props(); gain(o.d); sound.fx('win'); return say('거실 벽에 엄마가 주인공인 사진이 걸렸다.'); } gain(o.d); await say(a.allday ? '도우미 아주머니가 다녀갔다. 엄마는 반짝이는 싱크대 앞에서 할 일을 찾다가, 못 찾고, 앉았다.' : o.fav ? `엄마 눈이 커졌다. “이거… 어떻게 알았어?” ${a.n}, 엄마가 제일 좋아하는 거였다.` : a.id === 'chair' ? '안마의자가 거실에 들어왔다. 엄마는 “한 번만” 앉았다가 한 시간 뒤에 일어났다.' : a.perm ? `${a.n}가 집에 들어왔다. 엄마는 설명서를 두 번 읽고, 이름을 붙여 줬다.` : a.id === 'letter' ? '엄마는 편지를 냉장고에 붙이지 않았다. 지갑에 넣었다.' : `${a.n}. 엄마는 “돈 아깝게” 하면서 두 손으로 받았다.`); }
@@ -137,9 +137,13 @@ async function day() {
     if (s.turn === 0) { await say(`엄마가 하루 종일 일하는 동안 체력, 정신력, 모성애가 줄어든다. 네 시간은 수업이 끝난 오후 네 시부터 밤 열한 시까지다.`); }
     else if (s.turn === EXAM - 2) await say('수능까지 한 달.');
     const fix = EVENTS.find(e => e.at === s.turn && MORN.includes(e.id) && !s.seen.includes(e.id)); if (fix && !(s.ward && fix.id !== 'exam')) await runEvent(fix);
-    put(s.ward ? '엄마가 병원에 있다. 집이 조용하다.' : '너는 학교에 있다. 엄마의 하루가 시작됐다.'); if (!s.ward) stage?.setSplit(true, calm); await flow(G.FREE - s.hour, 0.95); stage?.setSplit(false, calm);
+    if (s.turn === EXAM && s.exam !== null) { // 수능 날: 시험장과 엄마를 나란히
+      stage?.setSplit(true, calm); let i = -1; const tell = () => { let k = 0; while (k < EXAMDAY.length - 1 && EXAMDAY[k + 1][0] <= s.hour) k++; if (k !== i) { i = k; put(EXAMDAY[k][1]); } }; tell();
+      await flow(G.FREE - s.hour, 0.55, tell); stage?.setSplit(false, calm);
+    } else { put(s.ward ? '엄마가 병원에 있다. 집이 조용하다.' : '너는 학교에 있다. 엄마의 하루가 시작됐다.'); if (!s.ward) stage?.setSplit(true, calm); await flow(G.FREE - s.hour, 0.95); stage?.setSplit(false, calm); }
     if (!fix) { const ev = G.pickEvent(s); if (ev) await runEvent(ev); }
   }
+  if (G.examWaiting(s)) { const o = G.examResult(s); draw(); sound.fx(o.rank <= 3 ? 'win' : 'good'); await card('cg_exam', o.t, o.b, [{ n: '“엄마, 나 끝났어.”' }], chg(o.d)); closeCard(); gain(o.d); }
   await free(); s.phase = 'night'; commands(false); put('밤이 깊었다.'); await flow(G.END - s.hour, 1.3);
   const n = G.endTurn(s); s.phase = 'morning'; draw(); await news(n); lastJob = ''; save();
 }

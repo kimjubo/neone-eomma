@@ -137,6 +137,8 @@ export const ILLS = {
 export const TURNS = 24;
 export const dateOf = t => `${((t >> 1) + 2) % 12 + 1}월 ${t % 2 ? '하순' : '상순'}`;
 export const EXAM = 17;
+// 수능 날 시간표: [시각, 대사]
+export const EXAMDAY = [[6, '수능 시험장. 일찍 도착해서 손부터 녹인다.'], [8.6, '1교시 국어. 첫 장을 넘기는 소리가 한꺼번에 난다.'], [10.5, '2교시 수학. 샤프 소리만 들린다.'], [12.2, '점심시간. 엄마의 도시락이 아직 따뜻하다.'], [13.2, '3교시 영어. 듣기 방송에 온 나라가 조용해진다.'], [14.8, '4교시 탐구. 이게 마지막이다.']];
 
 // 사건: when(state) 가 참이면 후보. at 이면 그 턴에 반드시 일어난다
 // eff: hp mp love money grade hours
