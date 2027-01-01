@@ -94,7 +94,7 @@ export const HELP = [
   { id: 'massage', n: '안마해드리기', h: 0.5, takes: [], v: [4, 1.5, 2], kid: 'massage', d: '“거기, 거기. 아이고 시원해.”' },
   { id: 'talk', n: '이야기 나누기', h: 0.5, takes: [], v: [0, 3.5, 2.5], kid: 'talk', d: '돈도 힘도 안 든다' },
 ];
-export const STUDY = { id: 'study', n: '공부하기', h: 2, grade: 3.9 };
+export const STUDY = { id: 'study', n: '공부하기', h: 2, grade: 3.9, d: '성적이 오른다. 엄마의 모성애가 높을수록 더 잘된다' };
 
 export const GIFTS = [
   { id: 'dream', n: '엄마의 꿈', p: 45, v: [14, 34, 24], once: 1, perm: 'dream', d: '젊은 날에 접어 둔 꿈을 이뤄 드린다. 단 한 번' },
