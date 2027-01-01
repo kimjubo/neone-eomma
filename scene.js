@@ -5,7 +5,11 @@ import { JOBS } from './data.js';
 
 const lam = o => new THREE.MeshLambertMaterial(o);
 const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-const KID = { hair: 'short', hairC: '#4a3230', skin: '#fbd3b4', eye: '#3f6a9a', outfit: 'uniform', top: '#34487c', inner: '#ffffff', bottom: '#5b6178', tie: '#c23a48', shoe: '#fafafa', shoeL: '#7fa0d8', kid: 1, body: 0.96 };
+const KID = { hair: 'bob', hairC: '#5a3a30', skirt: 1, skin: '#fbd3b4', eye: '#3f6a9a', outfit: 'uniform', top: '#34487c', inner: '#ffffff', bottom: '#5b6178', tie: '#c23a48', shoe: '#fafafa', shoeL: '#7fa0d8', kid: 1, body: 0.96 };
+// 대학생이 된 나, 휴학하고 일하는 나
+const GROWN = { hair: 'wavy', hairC: '#5a3a30', hairH: '#b98160', skin: '#fbd3b4', eye: '#3f6a9a', outfit: 'leather', top: '#5f8fc4', inner: '#fff6e6', trim: '#86aeda', bottom: '#39405c', shoe: '#f2efe8', body: 0.95 };
+const BARISTA = { ...GROWN, hair: 'pony', outfit: 'apron', top: '#f4ead6', inner: '#fffaf0', apron: '#2f5a4c', bottom: '#39405c' };
+const WORKER = { ...GROWN, hair: 'pony', outfit: 'vest', top: '#f27b2a', inner: '#eef1f6', bottom: '#3c4560', shoe: '#a8763a', body: 0.96 };
 
 // ---- 그린 질감 ----
 const speck = (g, w, h, n, c, s = 3) => { for (let i = 0; i < n; i++) { g.fillStyle = c[(R() * c.length) | 0]; g.globalAlpha = 0.05 + R() * 0.12; g.fillRect(R() * w, R() * h, s + R() * s * 7, 1 + R() * s); } g.globalAlpha = 1; };
@@ -224,12 +228,59 @@ export function createStage(canvas) {
     props.bagR = bagGeo(); mom.J.handR.add(props.bagR); props.bagL = bagGeo(); mom.J.handL.add(props.bagL); props.ladle = ladle(); mom.J.handR.add(props.ladle); props.mic = mic(); mom.J.handR.add(props.mic);
     jobId = null; path = []; fallen = false; mom.root.position.set(...at(SPOT.kitchen)); cur = SPOT.kitchen;
   }
-  // 학교에 있는 동안: 왼쪽 반은 교실의 나, 오른쪽 반은 엄마
-  let mates = [], split = 0, splitOn = false, onSplit = () => {};
-  const LOOKS = [{ hair: 'bob', hairC: '#2f2a3c', eye: '#5a4632', tie: '#c23a48' }, { hair: 'pony', hairC: '#8a4e34', eye: '#4d7a5a', tie: '#c23a48' }];
+  // 낮 동안: 왼쪽 반은 나(교실, 내 방, 강의실, 카페, 물류센터), 오른쪽 반은 엄마
+  let mates = [], split = 0, splitOn = false, onSplit = () => {}, place = null, kidLook = 'teen', grown = [];
+  const LOOKS = [{ hair: 'short', hairC: '#2f2a3c', eye: '#5a4632', skirt: 0, bottom: '#4a5068' }, { hair: 'pony', hairC: '#8a4e34', eye: '#4d7a5a' }];
+  const LOOKS2 = [{ hair: 'short', hairC: '#2f2a3c', eye: '#5a4632', top: '#4f7a5c', trim: '#6b9a78', inner: '#f2ead8', bottom: '#4a4038' }, { hair: 'bob', hairC: '#8a4e34', eye: '#4d7a5a', top: '#c8705a', trim: '#e09480', inner: '#fdf3e4', bottom: '#4b5068' }];
   const addMate = () => { const i = mates.length; if (i >= LOOKS.length) return; const q = buildPerson({ ...KID, ...LOOKS[i] }, 0.95); q.root.position.set(SX + SEATS[i + 1][0], 0, SEATS[i + 1][1]); q.root.visible = false; sc.add(q.root); mates.push(q); };
-  const seatKid = () => { kid.root.position.set(SX, 0, 0); kid.root.rotation.y = 0; pose(kid, 'write', time, 1, { snap: 1 }); };
-  function setSplit(v, now) { splitOn = v; if (v) { while (mates.length < LOOKS.length) addMate(); seatKid(); mates.forEach((q, i) => pose(q, 'write', time + i * 3, 1, { snap: 1 })); } if (now) split = v ? 1 : Math.min(split, 0.001); if (!split) onSplit(0); }
+  const drop = l => { l.forEach(q => { sc.remove(q.root); q.dispose(); }); l.length = 0; };
+  function setLook(k) { // 나이와 하는 일에 따라 옷이 바뀐다
+    if (k === kidLook) return; kidLook = k; const vis = kid.root.visible; sc.remove(kid.root); kid.dispose(); kid = buildPerson({ teen: KID, grown: GROWN, worker: WORKER, barista: BARISTA }[k], k === 'teen' ? 0.95 : 0.98); kid.root.visible = vis; sc.add(kid.root);
+    if (k !== 'teen') drop(mates);
+  }
+  const hall = (w, wallT, floorT, o) => { const g = room(SX, w, wallT, floorT, o); g.visible = false; return g; }, cargo = [], foam = [];
+  const MAKE = {
+    class: () => ({ g: sch }),
+    home: () => ({ g: kd, x: -11.4, z: -2.0, look: 'grown' }),
+    lecture: () => {
+      const g = hall(9, T.wall('#e6ddc8', '#b9a888'), rep(T.wood('#a97a4e', '#9c6e44', 8), 1.4, 1), { trim: '#6e4a34', h: 3.9 });
+      for (let i = 0; i < 2; i++) { const z = -1.35 - i * 1.0, y = 0.3 + i * 0.32; box(9, y, 1.0, '#8d6242', 0, 0, z - 0.05, g); box(7.6, 0.06, 0.42, '#d9ab70', 0, y + 0.7, z + 0.28, g); box(7.6, 0.5, 0.05, '#b98652', 0, y + 0.2, z + 0.46, g); box(7.6, 0.07, 0.34, '#c4794e', 0, y + 0.4, z - 0.22, g); }
+      box(5.4, 0.06, 0.46, '#d9ab70', 0, 0.7, 0.62, g); for (const s of [-2.6, -0.95, 0.95, 2.6]) box(0.06, 0.7, 0.4, '#8a5f3c', s, 0, 0.62, g); for (const x of [-1.5, 0, 1.5]) chair(g, x, 0, 0, '#c4794e');
+      const b = new THREE.Group(); b.position.set(0, 0.76, 0.58); g.add(b); box(0.44, 0.022, 0.3, '#fdf8ec', 0, 0, 0, b); box(0.012, 0.027, 0.3, '#c9b48a', 0, 0, 0, b); box(0.3, 0.05, 0.22, '#3f5f8a', 0.58, 0, -0.04, b); cyl(0.045, 0.035, 0.13, '#f4efe4', -0.45, 0, 0.02, b); cyl(0.048, 0.048, 0.02, '#8a5234', -0.45, 0.13, 0.02, b);
+      windowOn(g, -2.9, 2.5, 1.9, 1.3, -2.6, '#d8b48a'); windowOn(g, 2.9, 2.5, 1.9, 1.3, -2.6, '#d8b48a'); cyl(0.26, 0.26, 0.04, '#f6efe0', 0, 2.75, -2.55, g, 20).rotation.x = Math.PI / 2; for (const x of [-1.6, 1.6]) lampOn(g, x, 3.0, -0.4, '#f2d6a0');
+      return { g, look: 'grown', mates: [[-1.05, 0.3, -1.6], [1.15, 0.3, -1.6]] };
+    },
+    cafe: () => {
+      const g = hall(8, T.wall('#dfe6da', '#a9bfae', 'stripe'), T.tile('#e9dcc4', '#b79c7c', 9), { trim: '#5f7f6c', h: 3.3 });
+      box(5.2, 0.92, 0.6, '#7a4f38', 0, 0, 0.72, g); box(5.4, 0.07, 0.74, '#e9d3ae', 0, 0.92, 0.72, g); for (let i = 0; i < 9; i++) box(0.5, 0.74, 0.03, i % 2 ? '#8b5c42' : '#845640', -2.3 + i * 0.575, 0.08, 1.03, g);
+      const m = new THREE.Group(); m.position.set(1.1, 0.99, 0.66); g.add(m); box(0.74, 0.14, 0.44, '#b8bec6', 0, 0, 0, m); box(0.74, 0.2, 0.3, '#c9ced6', 0, 0.3, -0.05, m); box(0.1, 0.18, 0.3, '#9aa1ab', -0.32, 0.13, -0.05, m); box(0.1, 0.18, 0.3, '#9aa1ab', 0.32, 0.13, -0.05, m); for (const s of [-0.13, 0.13]) { cyl(0.035, 0.03, 0.06, '#3a3236', s, 0.24, 0.1, m, 8); cyl(0.04, 0.03, 0.07, '#fffaf0', s, 0.14, 0.1, m, 10); } for (let i = 0; i < 6; i++) cyl(0.045, 0.034, 0.07, ['#fffaf0', '#f0b9a0', '#a9c9b4'][i % 3], -0.28 + i * 0.11, 0.5, -0.05, m, 10);
+      const k = new THREE.Group(); k.position.set(-1.25, 0.99, 0.7); g.add(k); box(0.8, 0.03, 0.42, '#f4ead6', 0, 0, 0, k); box(0.8, 0.02, 0.42, '#f4ead6', 0, 0.36, 0, k); for (const s of [-0.38, 0.38]) box(0.02, 0.34, 0.4, '#dfe8ec', s, 0.03, 0, k); for (let i = 0; i < 4; i++) { const x = -0.27 + i * 0.18; cyl(0.075, 0.08, 0.08, ['#f6e2c0', '#7a4630', '#f3b8b0', '#f0cf7a'][i], x, 0.03, 0.02, k, 12); ball(0.02, '#c8323c', x, 0.13, 0.02, k); }
+      for (let r = 0; r < 2; r++) { box(3.4, 0.05, 0.28, woodA, 0, 1.35 + r * 0.5, -2.45, g); for (let i = 0; i < 12; i++) { const x = -1.5 + i * 0.27; i % 4 === 3 ? plant(g, x, 1.4 + r * 0.5, -2.42, 0.36) : cyl(0.065, 0.065, 0.2, ['#7a4630', '#e8d6b0', '#8fb7a6', '#c9705a'][(i + r) % 4], x, 1.4 + r * 0.5, -2.45, g, 10); } }
+      plane(1.5, 0.75, lam({ map: T.sign('오늘의 커피', '#3a5548', '#f4ead0', 512, 256) }), -2.7, 2.35, -2.58, g); windowOn(g, 2.75, 2.0, 1.5, 1.4, -2.6, '#f0d9b0'); for (const x of [-1.5, 0, 1.5]) lampOn(g, x, 2.45, 0.3, '#e9a860');
+      for (let i = 0; i < 3; i++) { const q = new THREE.Sprite(new THREE.SpriteMaterial({ color: '#fff', transparent: true, opacity: 0.2, depthWrite: false, map: steam[0].material.map })); g.add(q); foam.push(q); }
+      return { g, look: 'barista', stand: 1, anim: 'serve', z: 0.08 };
+    },
+    depot: () => {
+      const g = hall(10, T.wall('#b9c0c6', '#98a2ab', 'stripe'), T.tile('#a7a9a6', '#8d908f', 5), { trim: '#5b6470', h: 4 });
+      for (const sx of [-3.3, 0, 3.3]) { for (const s of [-1.3, 1.3]) for (const z of [-2.5, -1.85]) box(0.08, 3.4, 0.08, '#3f62a0', sx + s, 0, z, g); for (let r = 0; r < 4; r++) { box(2.68, 0.08, 0.74, '#e08a3a', sx, 0.25 + r * 0.95, -2.17, g); let x = sx - 1.15; while (x < sx + 1.0) { const w = 0.34 + R() * 0.3, h = 0.3 + R() * 0.34; box(w, h, 0.5, ['#c79a62', '#b98a54', '#d4ab74'][(R() * 3) | 0], x + w / 2, 0.33 + r * 0.95, -2.14, g); box(0.06, h + 0.004, 0.51, '#e9d8ae', x + w / 2, 0.33 + r * 0.95, -2.14, g); x += w + 0.06; } } }
+      box(10, 0.1, 0.66, '#4a5058', 0, 0.72, 0.78, g); box(10, 0.06, 0.05, '#f0b432', 0, 0.8, 1.12, g); box(10, 0.06, 0.05, '#f0b432', 0, 0.8, 0.44, g); for (let i = 0; i < 6; i++) box(0.09, 0.72, 0.5, '#5b6470', -4.2 + i * 1.7, 0, 0.78, g);
+      for (let i = 0; i < 6; i++) { const q = new THREE.Group(); q.position.set(0, 0.83, 0.78); g.add(q); const w = 0.44 + (i % 3) * 0.09, h = 0.24 + (i % 2) * 0.1; box(w, h, 0.4, ['#c79a62', '#d4ab74', '#b98a54'][i % 3], 0, 0, 0, q); box(0.07, h + 0.005, 0.405, '#ecdcb4', 0, 0, 0, q); box(0.14, 0.1, 0.01, '#fffaf0', w * 0.26, h * 0.4, 0.205, q); cargo.push(q); }
+      plane(1.7, 0.42, lam({ map: T.sign('안전 제일', '#f0b432', '#2c2a30', 512, 128) }), 0, 3.72, -2.58, g); for (const x of [-2, 2]) { box(1.5, 0.06, 0.16, '#dfe6ee', x, 3.5, -0.3, g); plane(1.4, 0.1, glow, x, 3.5, -0.21, g); }
+      return { g, look: 'worker', stand: 1, anim: 'serve', z: 0.02 };
+    },
+  };
+  const PLACE = {};
+  const seatKid = () => { kid.root.position.set(place.x ?? SX, 0, place.z ?? 0); kid.root.rotation.y = 0; pose(kid, place.anim || 'write', time, 1, { snap: 1 }); };
+  const crew = () => place.g === sch ? mates : place.mates ? grown : [];
+  function setSplit(v, now, name = 'class') {
+    splitOn = v;
+    if (v) {
+      place = PLACE[name] ||= MAKE[name](); if (name === 'class') { setLook('teen'); while (mates.length < LOOKS.length) addMate(); } else setLook(place.look);
+      if (place.mates && !grown.length) LOOKS2.forEach((l, i) => { const q = buildPerson({ ...GROWN, ...l }, 0.97), p = place.mates[i]; q.root.position.set(SX + p[0], p[1], p[2]); q.root.visible = false; sc.add(q.root); grown.push(q); });
+      seatKid(); crew().forEach((q, i) => pose(q, 'write', time + i * 3, 1, { snap: 1 }));
+    }
+    if (now) split = v ? 1 : Math.min(split, 0.001); if (!split) onSplit(0);
+  }
   const at = s => [s.p[0], s.h || 0, s.p[1]];
   const far = p => p.x > 25;
   function setJob(id, instant) {
@@ -272,13 +323,13 @@ export function createStage(canvas) {
     const e = split * split * (3 - 2 * split), mid = Math.round(ins.l + (W - ins.l - ins.r) / 2), x = Math.round(mid * e), fh = Math.max(200, H - ins.t - ins.b), asp = (mid - ins.l) / fh;
     rd.setScissorTest(true);
     // 엄마
-    frameCam(dt, W - x, 0); rd.setViewport(x, 0, W - x, H); rd.setScissor(x, 0, W - x, H); kid.root.visible = false; mates.forEach(q => { q.root.visible = false; }); rd.render(sc, cam);
+    frameCam(dt, W - x, 0); rd.setViewport(x, 0, W - x, H); rd.setScissor(x, 0, W - x, H); kid.root.visible = false; const Q = crew(), px = place.x ?? SX; Q.forEach(q => { q.root.visible = false; }); rd.render(sc, cam);
     // 나
-    for (const [g] of rooms) g.visible = false; workG.visible = false; mom.root.visible = false; sch.visible = kid.root.visible = true; mates.forEach(q => { q.root.visible = true; });
-    sunAt(SX); lamp.position.set(SX, 2.45, 0.5);
-    const d = 4.5 * Math.min(1.16, Math.max(1, 0.8 / asp)) * Math.min(1.9, H / fh * 0.92); cam2.position.set(SX + 0.42 + Math.sin(time * 0.15) * 0.1, 0.95 + d * 0.13, d); cam2.lookAt(SX, 0.9, 0); cam2.aspect = mid / H; cam2.setViewOffset(mid, H, -ins.l / 2, -(ins.t - ins.b) / 2, mid, H);
+    for (const [g] of rooms) g.visible = false; workG.visible = false; mom.root.visible = false; place.g.visible = kid.root.visible = true; Q.forEach(q => { q.root.visible = true; });
+    sunAt(px); lamp.position.set(px, 2.45, 0.5); const st = place.stand ? 1 : 0, pz = place.z ?? 0;
+    const d = (4.5 + st * 0.9) * Math.min(1.16, Math.max(1, 0.8 / asp)) * Math.min(1.9, H / fh * 0.92); cam2.position.set(px + 0.42 + Math.sin(time * 0.15) * 0.1, 0.95 + st * 0.15 + d * 0.13, pz + d); cam2.lookAt(px, 0.9 + st * 0.14, pz); cam2.aspect = mid / H; cam2.setViewOffset(mid, H, -ins.l / 2, -(ins.t - ins.b) / 2, mid, H);
     rd.setViewport(x - mid, 0, mid, H); rd.setScissor(0, 0, x, H); if (x > 0) rd.render(sc, cam2);
-    mom.root.visible = true; sch.visible = false; onSplit(x);
+    mom.root.visible = true; place.g.visible = false; onSplit(x);
   }
   function tick(now) {
     requestAnimationFrame(tick); if (paused) { last = now; return; }
@@ -311,21 +362,21 @@ export function createStage(canvas) {
     vac2.visible = kidAct === 'vacuum'; if (vac2.visible) { holdVac(vac2, kid); }
     if (splitOn || split) {
       split = Math.max(0, Math.min(1, split + (splitOn ? dt : -dt) * 2.4));
-      const c = time % 11, away = c > 7.2 && c < 10; pose(kid, away ? 'listen' : 'write', time + 1.3, dt, { mood: 'calm', look: 0.5, up: 1 }); mates.forEach((q, i) => pose(q, 'write', time * 0.9 + 4 + i * 3, dt, { mood: 'calm', up: i }));
+      const c = time % 11, away = c > 7.2 && c < 10; pose(kid, place.anim || (away ? 'listen' : 'write'), time + 1.3, dt, { mood: 'calm', look: 0.5, up: 1 }); cargo.forEach((q, i) => { q.position.x = ((time * 0.42 + i * 1.65) % 9.9) - 4.95; }); foam.forEach((q, i) => { const f = (time * 0.3 + i / 3) % 1; q.position.set(1.05 + Math.sin(i * 2 + time) * 0.05, 1.25 + f * 0.6, 0.8); q.scale.setScalar(0.12 + f * 0.25); q.material.opacity = (1 - f) * 0.3; }); crew().forEach((q, i) => pose(q, 'write', time * 0.9 + 4 + i * 3, dt, { mood: 'calm', up: i }));
       if (split) return drawSplit(dt);
-      rd.setScissorTest(false); rd.setViewport(0, 0, W, H); kid.root.visible = false; mates.forEach(q => { q.root.visible = false; }); onSplit(0); if (kidAct) setKid(kidAct);
+      rd.setScissorTest(false); rd.setViewport(0, 0, W, H); kid.root.visible = false; crew().forEach(q => { q.root.visible = false; }); onSplit(0); if (kidAct) setKid(kidAct);
     }
     frameCam(dt); rd.render(sc, cam);
   }
   function turn(o, r, k) { let d = r - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, k); }
   function resize() { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; rd.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); rd.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); camJ = true; }
   canvas.addEventListener('webglcontextlost', e => e.preventDefault()); // 되살아나면 three가 이어서 그린다
-  setTimeout(addMate, 1500); setTimeout(addMate, 2600); // 짝꿍들은 첫 화면이 뜬 뒤에 만든다
+  for (const t of [1500, 2600]) setTimeout(() => { if (kidLook === 'teen') addMate(); }, t); // 짝꿍들은 첫 화면이 뜬 뒤에 만든다
   addEventListener('resize', resize); resize(); requestAnimationFrame(tick);
 
   const texL = new THREE.TextureLoader();
   return {
-    setMom, setJob, setKid, setSplit, onSplit: f => { onSplit = f; }, step, tris: () => mom && mom.tris, info: () => ({ ...rd.info.render, ...rd.info.memory }),
+    setMom, setJob, setKid, setSplit, setLook, onSplit: f => { onSplit = f; }, step, tris: () => mom && mom.tris, info: () => ({ ...rd.info.render, ...rd.info.memory }),
     focus: k => { if (k !== focusK) { focusK = k; camJ = true; onCut(); } }, setHour: h => { hour = h; }, setState: (t, m) => { tired = t; mood = m; }, setSpeed: v => { speed = v; }, setInsets: i => { ins = i; }, onCut: f => { onCut = f; }, pause: v => { paused = v; },
     collapse() { setJob('dinner', true); fallen = true; mom.root.position.set(4.9, 0, 1.15); mom.root.rotation.y = -1.45; path = []; cur = { ...SPOT.sink, p: [4.9, 1.15], r: -1.45, c: [4.5, 0.55, 6.4] }; camJ = true; },
     items(perms, flower, photos) { robot.visible = perms.includes('vacuum'); bath.visible = perms.includes('footbath'); spa.visible = perms.includes('chair'); vase.visible = !!flower; photos.slice(-3).forEach((u, i) => { const q = photoM[i]; if (q.u === u) return; q.u = u; texL.load(u, t => { t.colorSpace = THREE.SRGBColorSpace; q.m.map = t; q.m.color.set('#fff'); q.m.needsUpdate = true; }); }); if (!photos.length) photoM.forEach(q => { q.u = null; q.m.map = null; q.m.color.set('#cdb692'); q.m.needsUpdate = true; }); },

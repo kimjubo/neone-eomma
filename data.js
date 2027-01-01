@@ -1,4 +1,5 @@
 // 게임 데이터: 엄마, 하루 일과, 행동, 선물, 여행, 사건
+import { ENTER, LAST, stageAt, collegeDate, WORK, HELPS, THIRD, NEWGIFTS, SHELF, TRIPS2, EVENTS2, tutorPay } from './college.js';
 
 // 엄마가 하는 일. 시간당 [체력, 정신력, 모성애] 변화. place/anim은 3D 장면이 쓴다.
 export const JOBS = {
@@ -71,8 +72,8 @@ export const MOMS = [
     id: 'harin', dream: { n: '열두 번째 원고 출간', cg: 'book', t: '네가 몰래 보낸 원고가 책이 됐다. 첫 장에 한 줄. “아이가 자면 쓰던 글을, 아이가 깨어서 읽어 주었다.”' }, name: '윤하린', age: 43, job: '웹소설 작가', set: 'writer',
     line: '악당을 살릴까 죽일까. 아, 너 말고. 소설.',
     trait: '집에서 일해 늘 곁에 있지만 마감에 무너진다', fav: 'flower', like: '꽃다발',
-    start: [62, 64, 82], k: [0.95, 1.08, 0.9], workName: '웹소설 연재', pay: 32,
-    day: [[6, 'sleep'], [7, 'lunch'], [8, 'dishes'], [9, 'work'], [13, 'laundry'], [14, 'work'], [17.5, 'shop'], [18.5, 'dinner'], [19.5, 'dishes'], [20, 'vacuum'], [21, 'work'], [26, 'sleep']],
+    start: [62, 64, 82], k: [0.85, 1.0, 0.9], workName: '웹소설 연재', pay: 32,
+    day: [[6, 'sleep'], [7, 'lunch'], [8, 'dishes'], [9, 'work'], [13, 'laundry'], [14, 'work'], [17.5, 'shop'], [18.5, 'dinner'], [19.5, 'dishes'], [20, 'vacuum'], [21, 'work'], [24, 'sleep']],
     past: '신춘문예 낙선 통지서 열한 장이 리본으로 묶여 있었다. 맨 위 메모. “열두 번째는 아이가 자면 쓰자.”',
     look: { hair: 'side', hairC: '#8f74cc', skin: '#fee0cc', eye: '#7a5ab4', outfit: 'knit', top: '#9a63c4', inner: '#fbf8ff', bottom: '#5b5688', ribbon: '#e6defa', shoe: '#7a5672', tights: '#f1e8f4', glasses: 1, glassC: '#a8763a', ear: 'pearl', earC: '#c9b4f0', body: 0.95 },
   },
@@ -112,6 +113,7 @@ export const GIFTS = [
   { id: 'chair', n: '안마의자', p: 50, v: [10, 7, 4], once: 1, perm: 'chair', d: '소파에서 쉴 때 1.6배로 회복한다 (계속)' },
   { id: 'dryer', n: '빨래건조기', p: 60, v: [3, 4, 3], once: 1, perm: 'laundry', d: '빨래 널기가 사라진다 (계속)' },
 ];
+GIFTS.push(...NEWGIFTS);
 export const CARE = [
   { id: 'pill', n: '약과 죽', p: 2, cures: ['cold'], d: '감기몸살을 낫게 한다' },
   { id: 'physio', n: '정형외과 치료', p: 14, cures: ['back'], d: '허리디스크를 치료한다' },
@@ -133,9 +135,9 @@ export const ILLS = {
   rage:    { n: '화병', d: '가슴이 답답하고 모성애가 타들어 간다', on: [-1, -2, -4], mul: 1.05, heal: 0.15 },
 };
 
-// 24턴 = 고3 3월 상순 ~ 이듬해 2월 하순
-export const TURNS = 24;
-export const dateOf = t => `${((t >> 1) + 2) % 12 + 1}월 ${t % 2 ? '하순' : '상순'}`;
+// 0~23턴 = 고3 3월 상순 ~ 이듬해 2월 하순(보름씩), 24~43턴 = 대학 5년(한 계절씩)
+export const TURNS = LAST;
+export const dateOf = t => t >= ENTER ? collegeDate(t) : `${((t >> 1) + 2) % 12 + 1}월 ${t % 2 ? '하순' : '상순'}`;
 export const EXAM = 17;
 // 수능 날 시간표: [시각, 대사]
 export const EXAMDAY = [[6, '수능 시험장. 일찍 도착해서 손부터 녹인다.'], [8.6, '1교시 국어. 첫 장을 넘기는 소리가 한꺼번에 난다.'], [10.5, '2교시 수학. 샤프 소리만 들린다.'], [12.2, '점심시간. 엄마의 도시락이 아직 따뜻하다.'], [13.2, '3교시 영어. 듣기 방송에 온 나라가 조용해진다.'], [14.8, '4교시 탐구. 이게 마지막이다.']];
@@ -174,15 +176,15 @@ export const EVENTS = [
 
   { id: 'umbrella', cg: 'rain', t: '비 오는 밤', b: '갑자기 비가 쏟아진다. 현관에 엄마 우산이 그대로 있다.',
     c: [{ n: '우산 들고 마중 나간다', hours: 1.5, love: 7, mp: 6, r: '우산은 하나만 들고 갔다. 네 어깨가 젖었고, 엄마 어깨도 젖어 있었다. 서로 반대쪽으로 기울였기 때문이다.' }, { n: '전화만 해본다', mp: 1, hp: -5, ill: ['cold', 0.4], r: '“다 왔어, 다 왔어.” 엄마는 흠뻑 젖어서 들어왔다.' }] },
-  { id: 'doze', when: s => s.mp < 60 || s.hp < 60, cg: 'lunch', t: '새벽 네 시의 부엌', b: '물 마시러 나왔더니 엄마가 식탁에 엎드려 졸고 있다. 도마 위에는 썰다 만 단무지.',
+  { id: 'doze', hs: 1, when: s => s.mp < 60 || s.hp < 60, cg: 'lunch', t: '새벽 네 시의 부엌', b: '물 마시러 나왔더니 엄마가 식탁에 엎드려 졸고 있다. 도마 위에는 썰다 만 단무지.',
     c: [{ n: '담요를 덮고 김밥을 마저 싼다', grade: -1.5, hp: 7, love: 6, r: '네가 싼 김밥은 전부 옆구리가 터졌다. 엄마는 그날 그걸 자기 점심으로 가져갔다.' }, { n: '깨워서 방으로 보낸다', hp: 3, love: 2, r: '“조금만, 이것만.” 엄마는 결국 다 하고 들어갔다.' }, { n: '못 본 척한다', love: -4, mp: -3, r: '도시락은 평소와 똑같이 맛있었다. 그래서 잘 넘어가지 않았다.' }] },
   { id: 'photo', at: 2, cg: 'alley', t: '서랍 속 사진 한 장', dynBody: 'past',
     c: [{ n: '“엄마, 이때 얘기 해줘.”', hours: 1, mp: 12, love: 6, r: '엄마는 한 시간 동안 이름으로 불리던 사람이었다.' }, { n: '제자리에 넣어 둔다', love: 1, r: '아는 척하지 않는 것도 마음이라고 생각했다.' }] },
   { id: 'fight', when: s => s.love < 65, cg: 'dark', t: '말다툼', b: '“누가 해달래?” 말이 먼저 나갔다. 거실이 조용해졌다.',
     c: [{ n: '바로 사과한다', love: 4, mp: 2, r: '“됐어.” 하고 엄마가 돌아섰다. 십 분 뒤 네 방 문 앞에 깎은 배가 있었다.' }, { n: '방문을 닫는다', love: -8, mp: -8, ill: ['rage', 0.45], r: '문은 생각보다 크게 닫혔다.' }] },
-  { id: 'note', when: s => s.love > 62, cg: 'lunch', t: '도시락 속 쪽지', b: '밥 위에 김으로 붙인 글자. “힘” 자인데 받침이 떨어져 “히”가 됐다.',
+  { id: 'note', hs: 1, when: s => s.love > 62, cg: 'lunch', t: '도시락 속 쪽지', b: '밥 위에 김으로 붙인 글자. “힘” 자인데 받침이 떨어져 “히”가 됐다.',
     c: [{ n: '사진 찍어 보낸다', love: 4, mp: 6, grade: 3, r: '답장이 왔다. “ㅎㅎㅎ 히~” 5교시 수학이 조금 덜 미웠다.' }] },
-  { id: 'overtime', cg: 'store', t: '사장님의 전화', b: '“학생, 오늘 한 명이 빠져서. 두 배로 줄게.”',
+  { id: 'overtime', hs: 1, cg: 'store', t: '사장님의 전화', b: '“학생, 오늘 한 명이 빠져서. 두 배로 줄게.”',
     c: [{ n: '나간다 (4시간, 24만 원)', hours: 4, money: 24, grade: -3, love: -1, r: '두 배로 힘들고 두 배로 벌었다. 엄마는 현관 불을 켜 두고 있었다.' }, { n: '거절하고 집에 있는다', mp: 3, love: 2, r: '“오늘은 집에 있네?” 엄마 목소리가 반 톤 올라갔다.' }] },
   { id: 'bigbill', cg: 'dark', t: '보일러 고장', b: '하필 오늘 보일러가 멈췄다. 엄마는 가계부를 한참 들여다본다.',
     c: [{ n: '모은 돈을 보탠다 (10만 원)', money: -10, love: 7, mp: 7, r: '엄마는 받지 않겠다고 세 번 말했다. 네 번째에 고개를 숙였다.' }, { n: '전기장판으로 버틴다', hp: -6, ill: ['cold', 0.35], r: '둘이 한 장판에 누워 천장을 봤다. 춥고, 조금 웃겼다.' }] },
@@ -192,8 +194,21 @@ export const EVENTS = [
     c: [{ n: '같이 간다 (2시간)', hours: 2, hp: 8, love: 5, cure: 1, r: '대기실에서 엄마는 네 문제집을 대신 들고 있었다. 의사가 말했다. “일찍 오셨네요.”' }, { n: '다음에 가자고 한다', hp: -4, ill: ['back', 0.4], r: '다음은 늘 다음이었다.' }] },
 ];
 
+EVENTS.push(...EVENTS2);
+
 export const TALK = {
   good: ['“오늘 학교에서 뭐 먹었어? 맛있었어? 엄마 거보다?”', '“너 어릴 때 양말만 신으면 울었어. 이유는 아직도 몰라.”', '“엄마 꿈? 음… 낮잠.”', '“네가 웃으면 집이 넓어 보여.”', '“손 줘 봐. 언제 이렇게 컸대.”'],
   mid: ['“응? 뭐라고? 미안, 잠깐 딴생각.”', '“괜찮아. 다들 이러고 살아.”', '“이번 달만 지나면 좀 나아.” 지난달에도 들은 말이다.', '“너는 네 공부만 해. 엄마가 알아서 해.”'],
   bad: ['엄마는 대답하는 데 삼 초가 걸렸다. “…응.”', '“미안해. 엄마가 오늘은 좀, 말을 못 하겠어.”', '“아무것도 아니야.” 눈이 부어 있었다.'],
 };
+
+// ---- 시기별 목록 ----
+const ALLG = id => GIFTS.find(g => g.id === id), OLDG = ['dream', 'letter', 'cream', 'flower', 'coffee', 'insole', 'ginseng', 'maid', 'tonic', 'footbath', 'ticket', 'robot', 'washer', 'chair', 'dryer'];
+export const stageOf = s => stageAt(s.turn, s.exam !== null && s.seen.includes('examdone'));
+export const workOf = (s, rank) => (WORK[stageOf(s)] || PARTTIME).map(a => a.id === 'tutor' ? { ...a, money: tutorPay(rank) } : a);
+export const helpOf = s => HELPS[stageOf(s)] || HELP;
+export const thirdOf = s => { const k = stageOf(s); if (k === 'hs') return ['공부', [STUDY]]; const [n, l] = THIRD[k]; return [n, l.filter(a => (!a.debt || s.debt > 0) && !(a.perm && s.perms.includes(a.perm)))]; };
+export const giftsOf = (s, fav) => { const l = SHELF[stageOf(s)] || OLDG; return (l.includes(fav) ? l : [...l.slice(0, 2), fav, ...l.slice(2)]).map(ALLG); };
+export const tripsOf = s => TRIPS2[stageOf(s)] || TRIPS;
+const ACTS = [...PARTTIME, ...HELP, STUDY, ...Object.values(WORK).flat(), ...Object.values(HELPS).flat(), ...Object.values(THIRD).flatMap(x => x[1])];
+export const nameOf = Object.fromEntries(ACTS.slice().reverse().map(a => [a.id, a.n]));
